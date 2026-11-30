@@ -242,6 +242,77 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.tool-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.tool-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.tool-panel h3 {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tool-panel .controls-row {
+  margin: 0.25rem 0 0;
+  margin-top: auto;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.checkbox-row input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+.log-wrapper {
+  margin: 1rem 0;
+}
+
+.log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.log-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.log-actions {
+  display: flex;
+  gap: 0.45rem;
+}
+
+button.small-btn {
+  padding: 0.25rem 0.65rem;
+  font-size: 0.8rem;
+}
+
 .log-box {
   background: var(--code-bg);
   border: 1px solid var(--border);
@@ -250,10 +321,17 @@ button:disabled {
   font-family: var(--mono);
   font-size: 0.85rem;
   min-height: 110px;
-  max-height: 260px;
+  height: 150px;
+  max-height: 80vh;
   overflow-y: auto;
+  resize: vertical;
   white-space: pre-wrap;
+  word-break: break-word;
   color: var(--code-text);
+}
+
+.log-box.expanded {
+  height: 420px;
 }
 
 table {

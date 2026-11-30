@@ -29,7 +29,7 @@
     <header>
       <div class="header-top">
         <div class="badge-row">
-          <span class="badge green">Firmware v0.1.0</span>
+          <span class="badge green">Firmware v0.1.1</span>
           <span class="badge">LilyGO T-Display (ESP32)</span>
           <span class="badge">DualShock 3 (Original &amp; Clone)</span>
         </div>
@@ -55,10 +55,10 @@
       <section class="card">
         <h2>1. Flash T-Display Firmware (Web Serial)</h2>
         <p>
-          Install the compiled <code>v0.1.0</code> firmware onto any <strong>LilyGO TTGO T-Display</strong>
+          Install the compiled <code>v0.1.1</code> firmware onto any <strong>LilyGO TTGO T-Display</strong>
           (original ESP32, 4 MB flash, 240&times;135 ST7789). This build includes the
-          <code>cfg.ssp_en = false</code> Bluedroid fix so both original Sony and clone
-          DualShock 3 controllers stay connected.
+          <code>cfg.ssp_en = false</code> Bluedroid fix for clone controllers and a
+          <strong>Serial BT MAC CLI</strong> so you can also set a custom ESP32 Bluetooth MAC over USB Serial.
         </p>
 
         <div id="serialSupportBanner" class="notice error" hidden>
@@ -72,9 +72,18 @@
 
         <div class="flash-row">
           <esp-web-install-button manifest="manifest.json">
-            <button slot="activate">Install Omnibot v0.1.0 to T-Display</button>
+            <button slot="activate">Install Omnibot v0.1.1 to T-Display</button>
           </esp-web-install-button>
-          <span class="subtitle">Baud: 460800 &middot; Shows ESP32 BT MAC on TFT after boot</span>
+          <span class="subtitle">Baud: 460800 &middot; Shows active ESP32 BT MAC on TFT after boot</span>
+        </div>
+
+        <div class="notice info">
+          <strong>Change the ESP32 BT MAC over Serial (No Controller Reprogramming Needed):</strong>
+          After flashing or rebooting, click <strong>Logs &amp; Console</strong> in the ESP Web Tools dialog
+          (or open any <code>115200</code> baud serial monitor) and send a MAC address such as
+          <code>41:43:00:00:03:A6</code> (or <code>mac XX:XX:XX:XX:XX:XX</code>). The T-Display saves it to NVS
+          and automatically reboots with that Bluetooth MAC. Send <code>mac reset</code> to restore the factory MAC,
+          or <code>help</code> for all commands.
         </div>
 
         <p class="subtitle">
@@ -89,44 +98,76 @@
       <section class="card">
         <h2>2. DualShock 3 Host MAC Programmer (Browser Tool)</h2>
         <p>
-          After flashing, read the <strong>ESP32 BT MAC</strong> printed on the T-Display screen,
-          plug your DualShock 3 into USB, and write that MAC into the controller.
+          Read the <strong>ESP32 BT MAC</strong> printed on the T-Display screen, plug your DualShock 3 into USB,
+          and use the matching section below to read or write the controller&rsquo;s stored host MAC.
+          <em>Tip:</em> If your OS blocks USB access to a clone controller, you can instead configure the T-Display&rsquo;s
+          BT MAC via Serial (Section 1) to match the host MAC already stored in the controller.
         </p>
-
-        <div class="notice">
-          <strong>Browser &amp; OS Driver Caveat:</strong>
-          Browsers cannot detach OS kernel drivers.
-          <ul style="margin: 0.4rem 0 0 1.2rem; padding: 0;">
-            <li><strong>Clone DS3 (<code>045e:028e</code>, WebUSB):</strong> Fails on Linux if <code>xpad</code> is loaded (run <code>sudo modprobe -r xpad</code> first) and on Windows unless WinUSB is bound via Zadig. Works directly on macOS if no 360 driver is installed.</li>
-            <li><strong>Original Sony DS3 (<code>054c:0268</code>, WebHID):</strong> WebUSB blocks HID interfaces; WebHID attempts feature reports <code>0xF2</code>/<code>0xF5</code>, which may be blocked by OS HID descriptor checks.</li>
-          </ul>
-        </div>
 
         <div class="controls-row">
           <label for="macInput">Target ESP32 BT MAC:</label>
           <input id="macInput" type="text" value="10:52:1C:66:50:7E" placeholder="XX:XX:XX:XX:XX:XX" />
         </div>
 
-        <div class="controls-row">
-          <button id="btnWebUsbRead" class="secondary">Read Clone DS3 (WebUSB)</button>
-          <button id="btnWebUsbWrite">Write MAC to Clone DS3 (WebUSB)</button>
-          <button id="btnWebHidRead" class="secondary">Read Original DS3 (WebHID)</button>
-          <button id="btnWebHidWrite">Write MAC to Original DS3 (WebHID)</button>
+        <div class="tool-split">
+          <div class="tool-panel">
+            <h3>Original Sony DS3 <span class="badge">WebHID &middot; 054c:0268</span></h3>
+            <p class="subtitle">
+              Uses HID feature reports <code>0xF2</code> (read) and <code>0xF5</code> (read/write).
+              Also try this on macOS if a clone enumerates in PS3 HID mode instead of Xbox mode.
+            </p>
+            <div class="controls-row">
+              <button id="btnWebHidRead" class="secondary" type="button">Read Original DS3</button>
+              <button id="btnWebHidWrite" type="button">Write MAC to Original DS3</button>
+            </div>
+          </div>
+
+          <div class="tool-panel">
+            <h3>Clone DS3 (Xbox Mode) <span class="badge">WebUSB &middot; 045e:028e</span></h3>
+            <p class="subtitle">
+              Browsers cannot detach OS kernel drivers: on <strong>Windows</strong>, <code>xusb22.sys</code> causes
+              <code>open: Access denied</code> until replaced with <strong>WinUSB</strong> via Zadig; on
+              <strong>Linux</strong>, run <code>sudo modprobe -r xpad</code>; on <strong>macOS</strong>, clones may
+              enumerate under a different VID/PID or HID mode.
+            </p>
+            <label class="checkbox-row">
+              <input id="chkAllUsb" type="checkbox" />
+              <span>Show all USB devices (use if clone is not listed on Mac/PC)</span>
+            </label>
+            <div class="controls-row">
+              <button id="btnWebUsbRead" class="secondary" type="button">Read Clone DS3</button>
+              <button id="btnWebUsbWrite" type="button">Write MAC to Clone DS3</button>
+            </div>
+          </div>
         </div>
 
-        <div id="ds3Log" class="log-box">Ready. Connect a controller via USB and choose a tool above.
+        <div class="log-wrapper">
+          <div class="log-header">
+            <span class="log-title">Tool Output Log</span>
+            <div class="log-actions">
+              <button id="btnToggleLog" class="secondary small-btn" type="button" aria-expanded="false">Expand</button>
+              <button id="btnClearLog" class="secondary small-btn" type="button">Clear</button>
+            </div>
+          </div>
+          <div id="ds3Log" class="log-box">Ready. Connect a controller via USB and choose a tool above.
 </div>
+        </div>
 
-        <h3>Guaranteed CLI Fallback (Linux / PyUSB)</h3>
+        <h3>Guaranteed CLI Fallback (Linux / macOS + PyUSB)</h3>
         <p class="subtitle">
-          PyUSB detaches kernel drivers automatically and works reliably for both original and Xbox-mode clone controllers (see
-          <a href="https://github.com/kreier/omnibot/blob/main/firmware/dualshock3/README.md">firmware/dualshock3/README.md</a>):
+          PyUSB detaches kernel drivers automatically and works reliably for both original Sony (<code>054c:0268</code>)
+          and Xbox-mode clone (<code>045e:028e</code>) controllers.
+          Download:
+          <a href="scripts/ds3write.py" download>ds3write.py</a> &middot;
+          <a href="scripts/ds3read.py" download>ds3read.py</a>
+          (source in
+          <a href="https://github.com/kreier/omnibot/tree/main/firmware/dualshock3">firmware/dualshock3/</a>):
         </p>
         <pre><code id="cliCommand">sudo python3 ds3write.py 10:52:1C:66:50:7E</code></pre>
       </section>
 
       <section class="card">
-        <h2>3. Controls &amp; Architecture Summary (v0.1.0)</h2>
+        <h2>3. Controls &amp; Architecture Summary (v0.1.1)</h2>
         <table>
           <thead>
             <tr>
@@ -139,7 +180,7 @@
             <tr>
               <td>Drivetrain MCU</td>
               <td>LilyGO T-Display (ESP32, 240&times;135 TFT, 4 MB)</td>
-              <td>3&times; DRV8833 PWM, 3&times; Hall sensors, TFT telemetry</td>
+              <td>3&times; DRV8833 PWM, 3&times; Hall sensors, TFT telemetry, Serial BT MAC config</td>
             </tr>
             <tr>
               <td>Power Rail</td>

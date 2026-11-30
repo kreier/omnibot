@@ -48,8 +48,10 @@ jobs:
       - name: Stage GitHub Pages site with compiled firmware
         run: |
           rm -rf _site
-          mkdir -p _site/firmware
+          mkdir -p _site/firmware _site/scripts
           cp -r docs/. _site/
+          cp firmware/dualshock3/ds3read.py _site/scripts/
+          cp firmware/dualshock3/ds3write.py _site/scripts/
           cp firmware/omnibot_tdisplay/.pio/build/lilygo-t-display/bootloader.bin _site/firmware/
           cp firmware/omnibot_tdisplay/.pio/build/lilygo-t-display/partitions.bin _site/firmware/
           cp firmware/omnibot_tdisplay/.pio/build/lilygo-t-display/firmware.bin _site/firmware/

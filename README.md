@@ -2,7 +2,7 @@
 
 Software, firmware, and hardware documentation for a 3-wheeled omnidirectional robot project (since 2020).
 
-**Current Version:** `0.1.0` ([Changelog](CHANGELOG.md)) · **Web Flasher & Tools:** `https://kreier.github.io/omnibot/` *(enable GitHub Pages → Source: GitHub Actions in repository settings)*
+**Current Version:** `0.1.1` ([Changelog](CHANGELOG.md)) · **Web Flasher & Tools:** `https://kreier.github.io/omnibot/` *(enable GitHub Pages → Source: GitHub Actions in repository settings)*
 
 ## Overview
 
@@ -28,14 +28,14 @@ Omnibot separates **real-time drivetrain control** from **high-level perception 
 | [`docs/adr/README.md`](docs/adr/README.md) | Architecture Decision Records (ADRs) |
 | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) | GitHub Actions workflow that compiles the firmware and deploys GitHub Pages |
 
-## Quick Start (`v0.1.0`)
+## Quick Start (`v0.1.1`)
 
 ### 1. Flash via Browser (No Toolchain Required)
 
 1. Enable GitHub Pages (**Settings → Pages → Build and deployment → Source: GitHub Actions**) and push to `main`.
 2. Open the published Pages site in **Chrome, Edge, or Opera**.
-3. Click **Install Omnibot v0.1.0 to T-Display** and pick your USB serial port.
-4. Read the **ESP32 BT MAC** displayed on the T-Display screen.
+3. Click **Install Omnibot v0.1.1 to T-Display** and pick your USB serial port.
+4. Read the **ESP32 BT MAC** displayed on the T-Display screen (or open **Logs & Console** at `115200` baud and type a custom BT MAC like `41:43:00:00:03:A6` to make the ESP32 adopt the host MAC already stored in your controller).
 
 ### 2. Build & Flash Locally with PlatformIO
 
@@ -47,7 +47,11 @@ pio device monitor
 
 ### 3. Pair Your DualShock 3
 
-Write the T-Display's Bluetooth MAC address into your DualShock 3 over USB using `ds3write.py` (see [`firmware/dualshock3/README.md`](firmware/dualshock3/README.md)) or the experimental browser tool on the Pages site, unplug USB, and press the **PS** button.
+Either:
+- Write the T-Display's Bluetooth MAC address into your DualShock 3 over USB using [`firmware/dualshock3/ds3write.py`](firmware/dualshock3/ds3write.py) or the browser tool on the Pages site, **or**
+- Set the T-Display's ESP32 BT MAC over Serial (`115200` baud) to match the host MAC already stored in your controller (`mac reset` restores the factory BT MAC).
+
+Unplug the controller from USB and press the **PS** button.
 
 ## License
 

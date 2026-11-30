@@ -52,54 +52,13 @@ Install PyUSB:
 sudo apt install python3-usb
 ```
 
-Both scripts detach the kernel gamepad driver. Replug the controller to restore it.
-
-### ds3read.py
-
-```python
-import usb.core
-d = usb.core.find(idVendor=0x045e, idProduct=0x028e)
-if d is None:
-    raise SystemExit("Controller not found")
-if d.is_kernel_driver_active(0):
-    d.detach_kernel_driver(0)
-for rid in (0xF2, 0xF5):
-    try:
-        r = d.ctrl_transfer(0xA1, 0x01, 0x0300 | rid, 0, 64, 1000)
-        print(hex(rid), bytes(r).hex(':'))
-    except usb.core.USBError as e:
-        print(hex(rid), e)
-```
-
-### ds3write.py
-
-```python
-import sys, usb.core
-if len(sys.argv) != 2:
-    raise SystemExit("Usage: ds3write.py XX:XX:XX:XX:XX:XX")
-mac = bytes.fromhex(sys.argv[1].replace(":", ""))
-if len(mac) != 6:
-    raise SystemExit("Address must be 6 bytes")
-d = usb.core.find(idVendor=0x045e, idProduct=0x028e)
-if d is None:
-    raise SystemExit("Controller not found")
-if d.is_kernel_driver_active(0):
-    d.detach_kernel_driver(0)
-
-def host():
-    r = d.ctrl_transfer(0xA1, 0x01, 0x03F5, 0, 64, 1000)
-    return bytes(r[2:8]).hex(':')
-
-print("before:", host())
-d.ctrl_transfer(0x21, 0x09, 0x03F5, 0, b'\x01\x00' + mac, 1000)
-print("after: ", host())
-```
+Both scripts are included in this directory ([`ds3read.py`](ds3read.py) and [`ds3write.py`](ds3write.py)), support both original Sony (`054c:0268`) and Xbox-mode clone (`045e:028e`) controllers (plus custom `--vid` / `--pid`), and detach the kernel gamepad driver automatically. Replug the controller to restore it.
 
 Usage:
 
 ```bash
-sudo python3 ds3read.py
-sudo python3 ds3write.py 10:52:1C:66:50:7E   # target host address
+sudo python3 firmware/dualshock3/ds3read.py
+sudo python3 firmware/dualshock3/ds3write.py 10:52:1C:66:50:7E   # target host address
 ```
 
 ## ESP32: connection fails
