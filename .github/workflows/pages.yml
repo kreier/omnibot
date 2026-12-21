@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -56,6 +58,14 @@ jobs:
           cp firmware/omnibot_tdisplay/.pio/build/lilygo-t-display/partitions.bin _site/firmware/
           cp firmware/omnibot_tdisplay/.pio/build/lilygo-t-display/firmware.bin _site/firmware/
           cp ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin _site/firmware/
+
+      - name: Generate /api/v1/status.json
+        if: github.event_name != 'pull_request'
+        uses: kreier/status-api/.github/actions/generate-status@main
+        with:
+          site_dir: '_site'
+          build_type: 'python'
+          source_path: '.'
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
