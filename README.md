@@ -1,5 +1,8 @@
 # omnibot
 
+![GitHub License](https://img.shields.io/github/license/kreier/omnibot)
+![GitHub Release](https://img.shields.io/github/v/release/kreier/omnibot)
+
 Software, firmware, and hardware documentation for a 3-wheeled omnidirectional robot project (since 2020).
 
 **Current Version:** `0.1.1` ([Changelog](CHANGELOG.md)) · **Web Flasher & Tools:** `https://kreier.github.io/omnibot/` *(enable GitHub Pages → Source: GitHub Actions in repository settings)*
